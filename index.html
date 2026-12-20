@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ru" class="is-loading">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anastasia Petralai — Front-end Developer</title>
+
+  <!-- Шрифт грузится без блокировки отрисовки -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" media="print" onload="this.media='all'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <style>.loader { display: none; } html.is-loading { overflow: auto; }</style>
+  </noscript>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+
+  <style>
+    /* ============================================================
+       1. БАЗА
+       ============================================================ */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 4.5rem;                       /* отступ под закреплённую шапку */
+      font-size: clamp(16px, calc(16px + (100vw - 2200px) * 0.01), 24px); /* плавное увеличение на огромных мониторах */
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+    html.is-loading { overflow: hidden; }
+    body { margin: 0; background: #000; font-family: ui-sans-serif, system-ui, sans-serif; overflow-x: hidden; }
+    .page { min-height: 100vh; min-height: 100svh; }
+    .serif { font-family: 'Instrument Serif', serif; }
+    svg.icon { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* «Жидкое стекло» */
+    .liquid-glass {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    }
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1.4px;
+      background: linear-gradient(180deg,
+        rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+        rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%,
+        rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Общий блик, пробегающий по карточкам */
+    @keyframes cardSheen { from { left: -60%; } to { left: 130%; } }
+
+    /* Плавное появление при прокрутке */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(12px);
+      filter: blur(4px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s ease;
+    }
+    .reveal-up.is-visible { opacity: 1; transform: none; filter: none; }
+
+    /* ============================================================
+       2. ЭКРАН ЗАГРУЗКИ
+       ============================================================ */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      background: #000;
+      transition: opacity 0.8s ease, visibility 0.8s;
+    }
+    .loader::before {                                    /* мягкое жёлтое свечение */
+      content: '';
+      position: absolute;
+      width: min(80vw, 560px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.22), transparent 65%);
+      animation: loaderGlow 3s ease-in-out infinite;
+    }
+    @keyframes loaderGlow { 50% { transform: scale(1.15); opacity: 0.7; } }
+
+    .loader-flower {
+      position: relative;
+      width: clamp(96px, 22vw, 140px);
+      height: clamp(96px, 22vw, 140px);
+      filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.55));
+      animation: loaderSpin 9s linear infinite;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes loaderSpin { to { transform: rotate(360deg); } }
+    .loader-flower .petal {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;                         /* лепесток растёт от центра цветка */
+      transform: scale(0);
+      animation: petalGrow 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation-delay: calc(var(--i) * 0.2s + 0.2s);
+    }
+    .loader-flower .core {
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0);
+      animation: petalGrow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 1.3s forwards;
+    }
+    @keyframes petalGrow { to { transform: scale(1); } }
+
+    .loader-name { color: #fff; font-size: clamp(1.6rem, 6vw, 2.25rem); letter-spacing: -0.01em; }
+    .loader-bar {
+      position: relative;
+      width: min(240px, 60vw);
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .loader-fill {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      background: #FDE047;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.8);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    .loader-count { color: rgba(255, 255, 255, 0.55); font-size: 0.75rem; letter-spacing: 0.2em; font-variant-numeric: tabular-nums; }
+
+    .loader.is-done { opacity: 0; visibility: hidden; }
+    .loader.is-done .loader-flower { transform: scale(1.8); }
+
+    /* ============================================================
+       3. ФОН И ЦВЕТОЧНЫЕ ЭФФЕКТЫ
+       ============================================================ */
+    /* След от курсора и цветок по клику */
+    .flower-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.45));
+      will-change: transform, opacity;
+    }
+    @keyframes flowerTrail {
+      0%   { opacity: 0.95; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }
+      40%  { opacity: 0.9;  transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(60deg); }
+      100% { opacity: 0;    transform: translate(calc(-50% + var(--dx) * 1.8), calc(-50% + var(--dy) * 1.8 + 14px)) scale(0.2) rotate(140deg); }
+    }
+    @keyframes flowerBloom {
+      0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(-30deg); }
+      25%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(15deg); }
+      60%  { opacity: 0.95; transform: translate(-50%, -50%) scale(1) rotate(35deg); }
+      100% { opacity: 0; transform: translate(-50%, calc(-50% - 18px)) scale(0.6) rotate(75deg); }
+    }
+
+    /* Цветочный дождь (клик по фото) */
+    .rain-flower {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.5));
+      will-change: transform, opacity;
+      animation: rainFlower var(--dur, 5s) ease-in-out var(--d, 0s) both;
+    }
+    @keyframes rainFlower {
+      0%   { opacity: 0;   transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+      12%  { opacity: 0.7; transform: translate(-50%, -50%) scale(1) rotate(25deg); }
+      45%  { opacity: 0.6; }
+      100% { opacity: 0;   transform: translate(calc(-50% + var(--sx, 0px)), calc(-50% + var(--sy, 60px))) scale(0.85) rotate(var(--rot, 160deg)); }
+    }
+
+    /* Растущий цветок при прокрутке */
+    #stem { position: fixed; right: 14px; bottom: 0; width: 44px; height: 100vh; height: 100svh; pointer-events: none; z-index: 40; }
+    #stem .stem-line {
+      position: absolute; left: 50%; bottom: 0; width: 3px; height: 0;
+      transform: translateX(-50%); border-radius: 3px;
+      background: linear-gradient(to top, #3F6212, #84CC16);
+      box-shadow: 0 0 10px rgba(132, 204, 22, 0.45);
+    }
+    #stem .stem-head {
+      position: absolute; left: 50%; bottom: 0; width: 34px; height: 34px;
+      transform: translate(-50%, 50%);
+      filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.7));
+      transition: width .5s cubic-bezier(.34,1.56,.64,1), height .5s cubic-bezier(.34,1.56,.64,1);
+    }
+    #stem .stem-head.is-bloom { width: 58px; height: 58px; }
+    #stem .leaf {
+      position: absolute; width: 18px; height: 10px; background: #84CC16;
+      border-radius: 0 100% 0 100%; opacity: 0;
+      transition: transform .6s cubic-bezier(.34,1.56,.64,1), opacity .4s ease;
+    }
+    #stem .leaf.left  { right: 50%; margin-right: 1px; transform-origin: right center; transform: scale(0) scaleX(-1) rotate(-20deg); }
+    #stem .leaf.right { left: 50%;  margin-left: 1px;  transform-origin: left center;  transform: scale(0) rotate(-20deg); }
+    #stem .leaf.on { opacity: .95; }
+    #stem .leaf.on.left  { transform: scale(1) scaleX(-1) rotate(-20deg); }
+    #stem .leaf.on.right { transform: scale(1) rotate(-20deg); }
+    @media (max-width: 640px) {
+      #stem { right: 4px; width: 30px; }
+      #stem .stem-head { width: 26px; height: 26px; }
+      #stem .stem-head.is-bloom { width: 40px; height: 40px; }
+    }
+
+    /* ============================================================
+       4. НАВИГАЦИЯ
+       ============================================================ */
+    .nav-link { position: relative; color: rgba(255, 255, 255, 0.75); font-size: 0.875rem; transition: color 0.3s ease; }
+    .nav-link::after {
+      content: '';
+      position: absolute; left: 0; bottom: -4px;
+      width: 100%; height: 1px;
+      background: #FDE047;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { transform: scaleX(1); }
+
+    /* Кнопка «Связаться» */
+    .contact-btn {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.25s ease-out, color 0.4s ease, box-shadow 0.4s ease;
+      will-change: transform;
+    }
+    .contact-btn .cb-fill {                              /* «чернильная» заливка из точки входа курсора */
+      position: absolute;
+      left: var(--mx, 50%); top: var(--my, 50%);
+      width: 30px; height: 30px;
+      margin: -15px 0 0 -15px;
+      border-radius: 50%;
+      background: #FDE047;
+      transform: scale(0);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .contact-btn:hover .cb-fill,
+    .contact-btn:focus-visible .cb-fill { transform: scale(14); }
+    .contact-btn:hover,
+    .contact-btn:focus-visible { color: #111; box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 0 28px rgba(253, 224, 71, 0.45); }
+    .contact-btn:focus-visible { outline: 2px solid #FDE047; outline-offset: 3px; }
+    .cb-content { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.5rem; }
+    .cb-dot {
+      width: 0.5rem; height: 0.5rem;
+      border-radius: 9999px;
+      background: #FDE047;
+      animation: dotPulse 2s infinite;
+      transition: background-color 0.4s ease;
+    }
+    .contact-btn:hover .cb-dot,
+    .contact-btn:focus-visible .cb-dot { background: #111; animation: none; }
+    @keyframes dotPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0.65); }
+      70%  { box-shadow: 0 0 0 8px rgba(253, 224, 71, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); }
+    }
+    .cb-icon { width: 1rem; height: 1rem; stroke-width: 1.5; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .contact-btn:hover .cb-icon { transform: rotate(-12deg) scale(1.15); }
+    @media (max-width: 400px) { .contact-btn .cb-icon { display: none; } }
+
+    /* Бургер и мобильное меню */
+    .burger {
+      display: none; width: 40px; height: 40px; border-radius: 9999px;
+      align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+      border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); cursor: pointer;
+      transition: background-color .3s ease, border-color .3s ease;
+    }
+    .burger span { display: block; width: 16px; height: 1.5px; background: #fff; border-radius: 2px; transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .25s ease, background-color .3s ease; }
+    .burger:hover, .burger.is-open { background: #FDE047; border-color: #FDE047; }
+    .burger:hover span, .burger.is-open span { background: #111; }
+    .burger.is-open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .burger.is-open span:nth-child(2) { opacity: 0; }
+    .burger.is-open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      display: none; position: absolute; left: 12px; right: 12px; top: calc(100% + 8px);
+      padding: 8px; border-radius: 1.25rem;
+      background: rgba(18,18,18,.82);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.98); transform-origin: top right;
+      transition: opacity .3s ease, transform .4s cubic-bezier(.22,1,.36,1), visibility .3s;
+    }
+    .mobile-menu a, .mobile-menu button {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 13px 16px; border-radius: .9rem;
+      color: #fff; font-size: 15px; text-align: left; text-decoration: none;
+      background: transparent; border: 0; cursor: pointer;
+      transition: background-color .3s ease, color .3s ease;
+    }
+    .mobile-menu a:hover, .mobile-menu a:active, .mobile-menu button:hover { background: #FDE047; color: #111; }
+    .mobile-menu .mm-arrow { color: #FDE047; transition: color .3s ease; }
+    .mobile-menu a:hover .mm-arrow, .mobile-menu button:hover .mm-arrow { color: #111; }
+    @media (max-width: 767px) {
+      .burger { display: inline-flex; }
+      .mobile-menu { display: block; }
+      .mobile-menu.is-open { opacity: 1; visibility: visible; transform: none; }
+    }
+
+    /* ============================================================
+       5. HERO
+       ============================================================ */
+    .hero-title { font-size: clamp(1.9rem, 9.5vw, 4.5rem); line-height: 1.05; text-wrap: balance; }
+    .hero-lead { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75); }
+
+    .avatar-wrap { position: relative; }
+    .avatar-soft {
+      width: clamp(104px, 30vw, 160px);
+      height: auto;
+      -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+    }
+    #avatar:focus-visible { outline: 2px solid #FDE047; outline-offset: 4px; }
+
+    .avatar-hint {                                       /* подсказка рядом с фото */
+      position: absolute; left: calc(100% + 14px); top: 50%;
+      transform: translate(-8px, -50%);
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.95rem; border-radius: 9999px;
+      white-space: nowrap; font-size: 0.75rem; letter-spacing: 0.04em; color: #fff;
+      background: rgba(20, 20, 20, 0.55);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.25);
+      opacity: 0; pointer-events: none; z-index: 5;
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .avatar-wrap:hover .avatar-hint,
+    #avatar:focus-visible + .avatar-hint { opacity: 1; transform: translate(0, -50%); }
+    .avatar-hint-icon { display: inline-block; color: #FDE047; animation: spin 6s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 600px) {                          /* на малых экранах — внутри фото */
+      .avatar-hint { left: 50%; top: auto; bottom: 6px; padding: 0.3rem 0.7rem; font-size: 0.68rem; transform: translate(-50%, 6px); }
+      .avatar-wrap:hover .avatar-hint,
+      #avatar:focus-visible + .avatar-hint { transform: translate(-50%, 0); }
+    }
+
+    /* Боковые виджеты (только на широких экранах) */
+    .hero-side { display: none; position: absolute; z-index: 5; width: 220px; text-align: left; will-change: transform; transition: transform .3s ease-out; }
+    @media (min-width: 1100px) { .hero-side { display: block; } }
+    .hs-left  { right: calc(50% + 320px); }
+    .hs-right { left:  calc(50% + 320px); }
+    .hero-side-in {
+      border-radius: 1.25rem; padding: 14px 16px; color: #fff;
+      background: rgba(18,18,18,.55);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      animation: heroFloat 6s ease-in-out infinite;
+      animation-delay: var(--fd, 0s);
+    }
+    @keyframes heroFloat { 50% { transform: translateY(-10px); } }
+    .hs-dots { display: flex; gap: 6px; margin-bottom: 10px; }
+    .hs-dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.25); }
+    .hs-dots i:first-child { background: #FDE047; }
+    .hs-code { margin: 0; min-height: 6.6em; font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; color: rgba(255,255,255,.88); white-space: pre; }
+    .hs-caret { display: inline-block; width: 7px; height: 1em; background: #FDE047; vertical-align: -2px; animation: caret 1s steps(1) infinite; }
+    @keyframes caret { 50% { opacity: 0; } }
+    .hs-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+    .hs-pulse { width: 9px; height: 9px; border-radius: 50%; background: #4ADE80; animation: hsPulse 2s infinite; }
+    @keyframes hsPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(74,222,128,.6); }
+      70%  { box-shadow: 0 0 0 9px rgba(74,222,128,0); }
+      100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+    }
+    .hs-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; text-align: center; }
+    .hs-stats b { display: block; font: 400 1.6rem/1 'Instrument Serif', serif; color: #FDE047; }
+    .hs-stats span { font-size: 10px; letter-spacing: .06em; color: rgba(255,255,255,.6); }
+    .hs-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 9999px; font-size: 13px; }
+    .hs-chip em { display: inline-block; font-style: normal; color: #FDE047; animation: spin 6s linear infinite; }
+
+    /* ============================================================
+       6. ПРОЕКТЫ
+       ============================================================ */
+    .projects-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; max-width: 34rem; margin: 0 auto; }
+    @media (min-width: 700px) {                          /* 2 колонки, третья карточка по центру */
+      .projects-grid { grid-template-columns: repeat(2, 1fr); max-width: none; gap: 1.75rem; }
+      .projects-grid > :nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 0.875rem); }
+    }
+    @media (min-width: 1100px) {                         /* 3 колонки */
+      .projects-grid { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+      .projects-grid > :nth-child(3) { grid-column: auto; justify-self: stretch; width: auto; }
+    }
+
+    .project-card {
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: background-color .4s ease, box-shadow .4s ease, transform .25s ease-out;
+    }
+    .project-card.is-leaving { transition: background-color .4s ease, box-shadow .4s ease, transform .7s cubic-bezier(.22,1,.36,1); }
+    .project-card .card-img {
+      filter: brightness(0.85) saturate(0.95);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), filter 0.5s ease;
+    }
+    .project-card h3,
+    .project-card p { transition: color 0.4s ease, letter-spacing 0.4s ease; }
+    .project-card::after {                               /* блик */
+      content: '';
+      position: absolute; top: 0; left: -60%;
+      width: 40%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.28), transparent);
+      transform: skewX(-18deg);
+      opacity: 0; pointer-events: none;
+    }
+    .card-glare {                                        /* свет, идущий за курсором */
+      position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+      background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255,255,255,.22), transparent 55%);
+      opacity: 0; transition: opacity .35s ease;
+    }
+    .card-num {
+      position: absolute; top: 14px; left: 16px; z-index: 3; pointer-events: none;
+      padding: 6px 10px; border-radius: 9999px;
+      font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #FDE047;
+      background: rgba(0,0,0,.55); border: 1px solid rgba(253,224,71,.45);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    .chips { display: flex; flex-wrap: nowrap; justify-content: center; gap: 6px; width: 100%; margin-top: .5rem; }
+    @media (max-width: 420px) { .chips { flex-wrap: wrap; } }
+    .chip {
+      padding: 4px 10px; border-radius: 9999px; white-space: nowrap;
+      font-size: 11px; letter-spacing: .06em; color: rgba(255,255,255,.85);
+      border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.05);
+      transition: color .4s ease, border-color .4s ease, background-color .4s ease;
+    }
+
+    .project-card:hover {
+      background: rgba(253, 223, 71, 0.977);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 0 0 1px rgba(253,224,71,0.7), 0 0 35px rgba(253,224,71,0.35);
+    }
+    .project-card:hover h3,
+    .project-card:hover p { color: #000; }
+    .project-card:hover h3 { letter-spacing: 0.06em; }
+    .project-card:hover .card-img { transform: scale(1.08); filter: brightness(1.05) saturate(1.1); }
+    .project-card:hover .card-glare { opacity: 1; }
+    .project-card:hover::after { opacity: 1; animation: cardSheen 0.9s ease forwards; }
+    .project-card:hover .chip { color: #000; border-color: rgba(0,0,0,.4); background: rgba(0,0,0,.06); }
+
+    /* --- Эффекты карточек проектов --- */
+    /* Бегущий огонёк по рамке (пропадает при наведении) */
+    @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    .card-ring {
+      position: absolute; inset: 0; z-index: 4; border-radius: inherit; padding: 1.5px; pointer-events: none;
+      background: conic-gradient(from var(--ang), transparent 0%, transparent 72%, rgba(253,224,71,.85) 96%, #fff 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      animation: ringSpin 7s linear infinite;
+      animation-delay: calc(var(--k, 0) * -2.3s);
+      transition: opacity .4s ease;
+    }
+    @keyframes ringSpin { to { --ang: 360deg; } }
+    .project-card:hover .card-ring { opacity: 0; }
+
+    /* Появление при прокрутке: превью «открывается» шторкой, текст всплывает */
+    .pc-pending .card-media { clip-path: inset(0 0 100% 0); }
+    .pc-pending .card-body > * { opacity: 0; }
+    .pc-in .card-media { animation: pcWipe 1s cubic-bezier(.22,1,.36,1) calc(var(--k, 0) * .15s) backwards; }
+    .pc-in .card-body > * { animation: pcUp .8s cubic-bezier(.22,1,.36,1) backwards; }
+    .pc-in .card-body > :nth-child(1) { animation-delay: calc(.4s  + var(--k, 0) * .15s); }
+    .pc-in .card-body > :nth-child(2) { animation-delay: calc(.48s + var(--k, 0) * .15s); }
+    .pc-in .card-body > :nth-child(3) { animation-delay: calc(.56s + var(--k, 0) * .15s); }
+    @keyframes pcWipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes pcUp   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    /* Слои эффектов внутри превью: видны только при наведении */
+    .fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+    .project-card:hover .fx { opacity: 1; }
+
+    /* 01 · Кинопроектор: зерно плёнки, виньетка, перфорация, REC */
+    .fx-grain {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
+      background-size: 160px;
+      mix-blend-mode: overlay;
+      animation: grain .6s steps(1) infinite;
+    }
+    .project-card:hover .fx-grain { opacity: .6; }
+    @keyframes grain {
+      0%   { background-position: 0 0; }
+      20%  { background-position: -30px 20px; }
+      40%  { background-position: 40px -50px; }
+      60%  { background-position: -60px -10px; }
+      80%  { background-position: 20px 60px; }
+    }
+    .fx-vignette { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.65) 100%); }
+    .fx-sprocket {
+      inset: 0 auto 0 0; width: 16px; opacity: 1; overflow: hidden;
+      background: #050505;
+      transform: translateX(-100%);
+      transition: transform .5s cubic-bezier(.22,1,.36,1);
+    }
+    .fx-sprocket.r { inset: 0 0 0 auto; transform: translateX(100%); }
+    .project-card:hover .fx-sprocket { transform: none; }
+    .fx-sprocket::after {
+      content: ''; position: absolute; inset: 0 4px; border-radius: 2px;
+      background: linear-gradient(to bottom, transparent 0 25%, #F7F3E8 25% 65%, transparent 65% 100%) 0 0 / 100% 20px repeat-y;
+      animation: sprocketRun 1s linear infinite;
+    }
+    @keyframes sprocketRun { to { background-position: 0 20px; } }
+    .fx-rec {
+      inset: 14px 14px auto auto; z-index: 3; display: flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 9999px; color: #fff;
+      font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em;
+      background: rgba(0,0,0,.6);
+    }
+    .fx-rec::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #EF4444; animation: recBlink 1s steps(1) infinite; }
+    @keyframes recBlink { 50% { opacity: 0; } }
+
+    /* 02 · Ретро-неон: RGB-глитч, строки развёртки, бегущий луч */
+    .fx-ch { isolation: isolate; mix-blend-mode: screen; background: var(--img) center / cover; }
+    .fx-ch::after { content: ''; position: absolute; inset: 0; background: var(--tint); mix-blend-mode: multiply; }
+    .fx-ch.r { --tint: #ff2a55; transform: translateX(-3px) scale(1.08); }
+    .fx-ch.c { --tint: #14e8ff; transform: translateX(3px) scale(1.08); }
+    .project-card:hover .fx-ch { opacity: .7; }
+    .project-card:hover .fx-ch.r { animation: glitchR 1.8s steps(1) infinite; }
+    .project-card:hover .fx-ch.c { animation: glitchC 1.8s steps(1) infinite; }
+    @keyframes glitchR {
+      0%, 100% { transform: translateX(-3px) scale(1.08); clip-path: inset(0); }
+      12% { transform: translateX(-10px) scale(1.08); clip-path: inset(18% 0 62% 0); }
+      14% { transform: translateX(-3px) scale(1.08);  clip-path: inset(0); }
+      55% { transform: translateX(-8px) scale(1.08);  clip-path: inset(62% 0 12% 0); }
+      58% { transform: translateX(-3px) scale(1.08);  clip-path: inset(0); }
+    }
+    @keyframes glitchC {
+      0%, 100% { transform: translateX(3px) scale(1.08); clip-path: inset(0); }
+      13% { transform: translateX(10px) scale(1.08); clip-path: inset(40% 0 40% 0); }
+      15% { transform: translateX(3px) scale(1.08);  clip-path: inset(0); }
+      56% { transform: translateX(8px) scale(1.08);  clip-path: inset(8% 0 76% 0); }
+      59% { transform: translateX(3px) scale(1.08);  clip-path: inset(0); }
+    }
+    .fx-scan { background: repeating-linear-gradient(to bottom, rgba(0,0,0,.3) 0 1px, transparent 1px 3px); }
+    .fx-sweep {
+      inset: 0 0 auto 0; height: 40%;
+      background: linear-gradient(to bottom, transparent, rgba(253,224,71,.28), transparent);
+      transform: translateY(-100%);
+      animation: sweep 2.2s linear infinite;
+    }
+    @keyframes sweep { to { transform: translateY(260%); } }
+
+    /* 03 · Тамагочи: всплывающие пиксельные сердечки */
+    .fx-heart {
+      inset: auto auto 8px var(--x); width: 3px; height: 3px; background: #FDE047;
+      filter: drop-shadow(0 0 4px rgba(253,224,71,.7));
+      box-shadow:
+        3px -3px #FDE047, 6px -3px #FDE047, 12px -3px #FDE047, 15px -3px #FDE047,
+        3px 0 #FDE047, 6px 0 #FDE047, 9px 0 #FDE047, 12px 0 #FDE047, 15px 0 #FDE047, 18px 0 #FDE047,
+        0 3px #FDE047, 3px 3px #FDE047, 6px 3px #FDE047, 9px 3px #FDE047, 12px 3px #FDE047, 15px 3px #FDE047, 18px 3px #FDE047,
+        3px 6px #FDE047, 6px 6px #FDE047, 9px 6px #FDE047, 12px 6px #FDE047, 15px 6px #FDE047,
+        6px 9px #FDE047, 9px 9px #FDE047, 12px 9px #FDE047,
+        9px 12px #FDE047;
+    }
+    .project-card:hover .fx-heart { animation: heartUp 2.4s ease-in infinite; animation-delay: var(--d); }
+    @keyframes heartUp {
+      0%   { opacity: 0; transform: translate(0, 0) scale(var(--s)); }
+      15%  { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), -130px) scale(var(--s)); }
+    }
+
+    /* ============================================================
+       7. ТЕХНОЛОГИИ
+       ============================================================ */
+    .tech-section { position: relative; z-index: 10; background: #F7F3E8; color: #111; }
+    .tech-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }   /* обрезает пятна, но не волну */
+    .tech-glow { position: absolute; border-radius: 9999px; filter: blur(90px); background: rgba(253, 223, 71, 0.6); pointer-events: none; }
+
+    /* Волна между секциями */
+    .wave-divider { --wl: 1200px; position: absolute; left: 0; right: 0; top: -99px; height: 100px; pointer-events: none; z-index: 2; }
+    .wave {
+      position: absolute; left: 0; right: 0; bottom: -1px; height: 100%;
+      background-repeat: repeat-x; background-size: var(--wl) 100%; background-position: 0 100%;
+      will-change: background-position;
+    }
+    .wave-1 {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%23FDE047' fill-opacity='0.6' d='M0,60 C150,0 450,0 600,60 S1050,120 1200,60 L1200,120 L0,120 Z'/%3E%3C/svg%3E");
+      animation: waveFlow 26s linear infinite;
+    }
+    .wave-2 {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%23F7F3E8' fill-opacity='0.55' d='M0,50 C200,110 400,110 600,50 S1000,-10 1200,50 L1200,120 L0,120 Z'/%3E%3C/svg%3E");
+      animation: waveFlowRev 34s linear infinite;
+    }
+    .wave-3 {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath fill='%23F7F3E8' d='M0,80 C200,40 400,40 600,80 S1000,120 1200,80 L1200,120 L0,120 Z'/%3E%3C/svg%3E");
+      animation: waveFlow 44s linear infinite;
+    }
+    @keyframes waveFlow    { to { background-position-x: var(--wl); } }
+    @keyframes waveFlowRev { to { background-position-x: calc(var(--wl) * -1); } }
+    @media (max-width: 768px) { .wave-divider { --wl: 700px; height: 64px; top: -63px; } }
+
+    .tech-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 640px)  { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .tech-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; } }
+
+    .tech-card {
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; gap: 0.75rem;
+      padding: 1.25rem 1.5rem; border-radius: 1.5rem;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(17, 17, 17, 0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px);   /* до появления */
+      transition:
+        opacity 0.9s ease calc(var(--i, 0) * 90ms),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 90ms),
+        filter 0.9s ease calc(var(--i, 0) * 90ms),
+        background-color 0.45s ease 0s, border-color 0.45s ease 0s, box-shadow 0.45s ease 0s;
+    }
+    .tech-card.is-visible { opacity: 1; transform: none; filter: none; }
+    .tech-card::after {
+      content: '';
+      position: absolute; top: 0; left: -60%;
+      width: 40%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+      transform: skewX(-18deg);
+      opacity: 0; pointer-events: none;
+    }
+    .tech-line {
+      position: absolute; left: 0; bottom: 0; height: 3px; width: 100%;
+      background: #111;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tech-icon {
+      width: 2.5rem; height: 2.5rem; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      background: #111; color: #FDE047;
+      transition: box-shadow 0.5s ease;
+    }
+    .tech-icon svg { width: 1.2rem; height: 1.2rem; stroke-width: 1.5; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tech-card h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; color: #111; transition: letter-spacing 0.4s ease; }
+    .tech-card p { font-size: 0.8rem; line-height: 1.5; color: rgba(17, 17, 17, 0.7); transition: color 0.4s ease; }
+
+    .tech-card:hover {
+      background: #FDE047;
+      border-color: rgba(202, 138, 4, 0.55);
+      box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.8), 0 12px 40px rgba(234, 179, 8, 0.28);
+    }
+    .tech-card:hover::after { opacity: 1; animation: cardSheen 0.9s ease forwards; }
+    .tech-card:hover .tech-line { transform: scaleX(1); }
+    .tech-card:hover .tech-icon { box-shadow: 0 0 0 6px rgba(17, 17, 17, 0.1); }
+    .tech-card:hover .tech-icon svg { transform: rotate(-10deg) scale(1.12); }
+    .tech-card:hover h3 { letter-spacing: 0.05em; }
+    .tech-card:hover p { color: #111; }
+    .tech-card:focus-visible { outline: 2px solid #CA8A04; outline-offset: 3px; }
+    .tech-card.is-framed { border-color: rgba(202, 138, 4, 0.6); }
+
+    /* Рамка из цветочков вокруг карточки */
+    .flower-frame { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .frame-flower {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(1) rotate(var(--r, 0deg));
+      filter: drop-shadow(0 0 4px rgba(234, 179, 8, 0.55));
+      animation: frameBloom 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: var(--d, 0ms);
+    }
+    .frame-flower svg { display: block; width: 100%; height: 100%; }
+    .flower-frame.is-leaving .frame-flower { animation: frameFade 0.35s ease forwards; animation-delay: 0ms; }
+    @keyframes frameBloom {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0) rotate(-120deg); }
+      to   { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--r, 0deg)); }
+    }
+    @keyframes frameFade {
+      from { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--r, 0deg)); }
+      to   { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(90deg); }
+    }
+
+    /* Низкие ноутбучные экраны: блок помещается без прокрутки */
+    @media (min-width: 1024px) and (max-height: 820px) {
+      .tech-grid { gap: 1rem; }
+      .tech-card { padding: 1rem 1.25rem; gap: 0.5rem; }
+      .tech-icon { width: 2.2rem; height: 2.2rem; }
+      .tech-icon svg { width: 1.05rem; height: 1.05rem; }
+      .tech-card p { font-size: 0.76rem; line-height: 1.45; }
+    }
+
+    /* ============================================================
+       8. ОКНО КОНТАКТОВ
+       ============================================================ */
+    .contact-modal {
+      position: fixed; inset: 0; z-index: 300;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 1rem; overflow-y: auto;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0.35s;
+    }
+    .contact-modal.is-open { opacity: 1; visibility: visible; }
+    .contact-panel.liquid-glass {
+      width: 100%; max-width: 26rem; margin: auto;
+      padding: 2rem 1.75rem 1.75rem; border-radius: 1.75rem; color: #fff;
+      background: rgba(18, 18, 18, 0.65);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      transform: translateY(18px) scale(0.94);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .contact-modal.is-open .contact-panel { transform: none; }
+    .contact-close {
+      position: absolute; top: 1rem; right: 1rem;
+      width: 2.25rem; height: 2.25rem; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12); cursor: pointer;
+      transition: background-color 0.3s ease, color 0.3s ease, transform 0.4s ease;
+    }
+    .contact-close:hover { background: #FDE047; color: #111; transform: rotate(90deg); }
+    .contact-close svg { width: 1rem; height: 1rem; stroke-width: 1.5; }
+
+    .contact-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+      padding: 0.75rem 1rem; border-radius: 1.1rem;
+      border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
+      transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+    }
+    .contact-row:hover { background: #FDE047; border-color: rgba(253,224,71,0.9); color: #111; }
+    .contact-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.75rem; color: inherit; text-decoration: none; }
+    .contact-ico {
+      flex: none; width: 2.25rem; height: 2.25rem; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      background: #111; color: #FDE047; border: 1px solid rgba(255,255,255,0.12);
+    }
+    .contact-ico svg { width: 1.05rem; height: 1.05rem; stroke-width: 1.5; }
+    .contact-text { display: flex; flex-direction: column; min-width: 0; }
+    .contact-label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.5); transition: color 0.35s ease; }
+    .contact-row:hover .contact-label { color: rgba(17,17,17,0.65); }
+    .contact-value { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .copy-btn {
+      flex: none; padding: 0.4rem 0.75rem; border-radius: 9999px;
+      font-size: 0.72rem; color: inherit; background: transparent;
+      border: 1px solid rgba(255,255,255,0.25); cursor: pointer;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+    .contact-row:hover .copy-btn { border-color: rgba(17,17,17,0.35); }
+    .copy-btn:hover, .copy-btn.is-done { background: #111; color: #FDE047; border-color: #111; }
+    @media (max-width: 480px) {
+      .contact-panel.liquid-glass { padding: 1.5rem 1.1rem 1.25rem; border-radius: 1.4rem; }
+      #contactTitle { font-size: 1.6rem; padding-right: 2rem; }
+      .contact-row { padding: 0.6rem 0.75rem; gap: 0.5rem; }
+      .contact-ico { width: 2rem; height: 2rem; }
+      .copy-btn { padding: 0.35rem 0.6rem; }
+    }
+
+    /* ============================================================
+       9. ОТЗЫВЫ И ФОРМА ОБРАТНОЙ СВЯЗИ
+       ============================================================ */
+    .fb-layout { display: grid; grid-template-columns: 1fr; gap: 1.75rem; }
+    @media (min-width: 980px) {
+      .fb-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.25rem; align-items: start; }
+      .fb-form-card { position: sticky; top: 5.5rem; }
+    }
+
+    /* Карточка с формой */
+    .fb-form-card { padding: 1.75rem 1.5rem 1.5rem; color: #fff; }
+    @media (min-width: 640px) { .fb-form-card { padding: 2.25rem 2rem 2rem; } }
+    .fb-form-card h3 { font-size: clamp(1.6rem, 4vw, 2rem); line-height: 1.1; letter-spacing: -0.01em; }
+
+    /* Поля с «плавающей» подписью */
+    .fb-field { position: relative; margin-bottom: 1rem; }
+    .fb-input {
+      width: 100%; padding: 1.35rem 1rem 0.55rem; border-radius: 1rem;
+      color: #fff; font: inherit; font-size: 0.95rem; outline: none; resize: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: border-color .3s ease, background-color .3s ease, box-shadow .3s ease;
+    }
+    textarea.fb-input { min-height: 8.5rem; line-height: 1.5; }
+    .fb-label {
+      position: absolute; left: 1rem; top: 0.95rem; pointer-events: none;
+      font-size: 0.95rem; color: rgba(255, 255, 255, 0.5);
+      transform-origin: left top;
+      transition: transform .3s cubic-bezier(.22,1,.36,1), color .3s ease;
+    }
+    .fb-input:focus { border-color: #FDE047; background: rgba(253, 224, 71, 0.06); box-shadow: 0 0 0 4px rgba(253, 224, 71, 0.12), 0 0 24px rgba(253, 224, 71, 0.18); }
+    .fb-input:focus + .fb-label,
+    .fb-input:not(:placeholder-shown) + .fb-label { transform: translateY(-0.6rem) scale(0.75); color: #FDE047; }
+    .fb-input.is-invalid { border-color: #F87171; box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.12); animation: fbShake .4s ease; }
+    @keyframes fbShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .fb-count { position: absolute; right: 0.9rem; bottom: 0.55rem; font-size: 0.7rem; color: rgba(255,255,255,.4); font-variant-numeric: tabular-nums; pointer-events: none; }
+
+    /* Рейтинг цветочками */
+    .fb-rate-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .fb-rate-title { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,.55); margin-bottom: 0.4rem; }
+    .fb-rate { display: inline-flex; flex-direction: row-reverse; gap: 6px; }
+    .fb-rate input { position: absolute; opacity: 0; pointer-events: none; }
+    .fb-rate label {
+      width: 34px; height: 34px; cursor: pointer;
+      filter: grayscale(1) brightness(.8); opacity: .4;
+      transition: filter .3s ease, opacity .3s ease, transform .45s cubic-bezier(.34,1.56,.64,1);
+    }
+    .fb-rate label:hover,
+    .fb-rate label:hover ~ label,
+    .fb-rate input:checked ~ label {
+      filter: drop-shadow(0 0 7px rgba(253, 224, 71, 0.7)); opacity: 1; transform: scale(1.12) rotate(14deg);
+    }
+    .fb-rate input:focus-visible + label { outline: 2px solid #FDE047; outline-offset: 3px; border-radius: 50%; }
+    .fb-rate-hint { min-width: 6.5rem; font-size: 0.85rem; color: #FDE047; transition: opacity .3s ease; }
+
+    .fb-status { min-height: 1.25rem; margin: 0.25rem 0 0.75rem; font-size: 0.8rem; color: #F87171; }
+    .fb-status.ok { color: #86EFAC; }
+
+    /* Кнопка отправки (переиспользует .contact-btn: заливка из точки курсора) */
+    .fb-submit { width: 100%; justify-content: center; padding: 0.95rem 1.5rem; font-size: 0.95rem; font-weight: 500; color: #fff; }
+    .fb-submit:disabled { opacity: .7; cursor: progress; }
+    .fb-submit.is-loading .cb-icon { animation: spin 1.2s linear infinite; }
+
+    /* Экран «Спасибо!» поверх формы */
+    .fb-done {
+      position: absolute; inset: 0; z-index: 6;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem;
+      padding: 2rem; text-align: center; border-radius: inherit;
+      background: rgba(12, 12, 12, 0.92);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      opacity: 0; visibility: hidden; transform: scale(0.97);
+      transition: opacity .5s ease, transform .6s cubic-bezier(.22,1,.36,1), visibility .5s;
+    }
+    .fb-done.is-open { opacity: 1; visibility: visible; transform: none; }
+    .fb-done-flower { width: 96px; height: 96px; filter: drop-shadow(0 0 18px rgba(253,224,71,.6)); transform: scale(0) rotate(-120deg); }
+    .fb-done.is-open .fb-done-flower { animation: fbBloom 1s cubic-bezier(.34,1.56,.64,1) .15s forwards, loaderSpin 10s linear 1.2s infinite; }
+    @keyframes fbBloom { to { transform: scale(1) rotate(0deg); } }
+    .fb-again {
+      margin-top: 0.5rem; padding: 0.55rem 1.25rem; border-radius: 9999px; cursor: pointer;
+      color: #fff; font-size: 0.85rem; background: transparent; border: 1px solid rgba(255,255,255,.3);
+      transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+    }
+    .fb-again:hover { background: #FDE047; color: #111; border-color: #FDE047; }
+
+    /* Стена отзывов */
+    .fb-wall-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
+    .fb-wall-head h3 { font-size: clamp(1.5rem, 3.5vw, 1.9rem); color: #fff; letter-spacing: -0.01em; }
+    .fb-score { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.5rem 1rem; border-radius: 9999px; color: #fff; font-size: 0.85rem; }
+    .fb-score b { font: 400 1.5rem/1 'Instrument Serif', serif; color: #FDE047; }
+
+    /* Цель: 10 бутонов, которые распускаются по мере получения отзывов */
+    .fb-goal { padding: 0.9rem 1.1rem; border-radius: 1.25rem; margin-bottom: 1.25rem; color: #fff; }
+    .fb-goal-top { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.78rem; letter-spacing: 0.06em; color: rgba(255,255,255,.7); margin-bottom: 0.6rem; }
+    .fb-goal-top b { color: #FDE047; font-variant-numeric: tabular-nums; }
+    .fb-buds { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .fb-bud {
+      aspect-ratio: 1; max-width: 34px; margin: 0 auto; width: 100%;
+      filter: grayscale(1) brightness(.7); opacity: .3; transform: scale(.7);
+      transition: filter .6s ease calc(var(--i) * 90ms), opacity .6s ease calc(var(--i) * 90ms), transform .7s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 90ms);
+    }
+    .fb-bud.on { filter: drop-shadow(0 0 6px rgba(253,224,71,.65)); opacity: 1; transform: scale(1) rotate(calc(var(--i) * 36deg)); }
+
+    .fb-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 640px) { .fb-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .fb-card {
+      padding: 1.25rem 1.3rem 1.3rem; border-radius: 1.4rem; color: #fff;
+      opacity: 0; transform: translateY(18px) scale(.97); filter: blur(5px);
+      transition:
+        opacity .8s ease calc(var(--i, 0) * 80ms), transform .8s cubic-bezier(.22,1,.36,1) calc(var(--i, 0) * 80ms), filter .8s ease calc(var(--i, 0) * 80ms),
+        background-color .4s ease 0s, box-shadow .4s ease 0s;
+    }
+    .fb-card.is-visible { opacity: 1; transform: none; filter: none; }
+    .fb-card::after {                                    /* блик */
+      content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: skewX(-18deg); opacity: 0; pointer-events: none;
+    }
+    .fb-card.is-visible:hover {
+      background: rgba(253, 223, 71, 0.977);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.5), 0 0 0 1px rgba(253,224,71,0.7), 0 0 32px rgba(253,224,71,0.3);
+      transform: translateY(-5px) rotate(-0.6deg);
+      transition-delay: 0s;
+    }
+    .fb-card.is-visible:nth-child(even):hover { transform: translateY(-5px) rotate(0.6deg); }
+    .fb-card:hover::after { opacity: 1; animation: cardSheen .9s ease forwards; }
+    .fb-card:hover .fb-text, .fb-card:hover .fb-name, .fb-card:hover .fb-date { color: #000; }
+    .fb-card:hover .fb-stars i { color: #111; }
+    .fb-card:hover .fb-stars i:not(.on) { color: rgba(0,0,0,.2); }
+    .fb-card:hover .fb-avatar { background: #111; color: #FDE047; }
+    .fb-quote { position: absolute; top: 0.2rem; right: 1rem; font: 400 5rem/1 'Instrument Serif', serif; color: rgba(255,255,255,.09); pointer-events: none; transition: color .4s ease; }
+    .fb-card:hover .fb-quote { color: rgba(0,0,0,.12); }
+
+    .fb-card-top { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; position: relative; }
+    .fb-avatar {
+      flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font: 400 1.35rem/1 'Instrument Serif', serif; color: #111; background: #FDE047;
+      transition: background-color .4s ease, color .4s ease;
+    }
+    .fb-name { font-size: 0.95rem; font-weight: 600; color: #fff; transition: color .4s ease; overflow-wrap: anywhere; }
+    .fb-date { font-size: 0.72rem; color: rgba(255,255,255,.5); transition: color .4s ease; }
+    .fb-stars { display: flex; gap: 2px; margin-bottom: 0.6rem; }
+    .fb-stars i { font-style: normal; font-size: 0.95rem; color: rgba(255,255,255,.18); transition: color .4s ease; }
+    .fb-stars i.on { color: #FDE047; }
+    .fb-text { font-size: 0.875rem; line-height: 1.6; color: rgba(255,255,255,.88); transition: color .4s ease; overflow-wrap: anywhere; white-space: pre-line; }
+    .fb-mine { display: inline-block; margin-left: 0.4rem; padding: 1px 8px; border-radius: 9999px; font-size: 0.65rem; letter-spacing: .08em; color: #FDE047; border: 1px solid rgba(253,224,71,.5); vertical-align: 2px; transition: color .4s ease, border-color .4s ease; }
+    .fb-card:hover .fb-mine { color: #111; border-color: rgba(0,0,0,.4); }
+
+    .fb-empty {
+      grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      padding: 2.25rem 1.25rem; text-align: center; border-radius: 1.4rem; color: rgba(255,255,255,.75);
+      border: 1px dashed rgba(253, 224, 71, 0.4); background: rgba(255,255,255,.02);
+    }
+    .fb-empty .fb-empty-flower { width: 54px; height: 54px; animation: heroFloat 5s ease-in-out infinite; filter: drop-shadow(0 0 12px rgba(253,224,71,.5)); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fb-card, .fb-bud { opacity: 1; transform: none; filter: none; transition: background-color .3s, box-shadow .3s; }
+      .fb-empty .fb-empty-flower { animation: none; }
+      .fb-done.is-open .fb-done-flower { animation: none; transform: none; }
+    }
+
+    /* ============================================================
+       10. УМЕНЬШЕННАЯ АНИМАЦИЯ
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .wave, .loader::before, .loader-flower, .hero-side-in { animation: none; }
+      .loader-flower .petal, .loader-flower .core { animation-duration: 0.01s; animation-delay: 0s; }
+      .tech-card, .reveal-up { opacity: 1; transform: none; filter: none; transition: background-color 0.3s, box-shadow 0.3s; }
+      .tech-card:hover::after { animation: none; }
+      .fx, .card-ring { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================================================
+       ЭКРАН ЗАГРУЗКИ
+       ============================================================ -->
+  <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Загрузка сайта">
+    <svg class="loader-flower" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <g transform="translate(16,16)" stroke="#B45309" stroke-width="1" stroke-linejoin="round">
+        <g transform="rotate(0)">  <ellipse class="petal" style="--i:0" cx="0" cy="-7.5" rx="3.8" ry="6.5" fill="#FDE047"/></g>
+        <g transform="rotate(72)"> <ellipse class="petal" style="--i:1" cx="0" cy="-7.5" rx="3.8" ry="6.5" fill="#FACC15"/></g>
+        <g transform="rotate(144)"><ellipse class="petal" style="--i:2" cx="0" cy="-7.5" rx="3.8" ry="6.5" fill="#FDE047"/></g>
+        <g transform="rotate(216)"><ellipse class="petal" style="--i:3" cx="0" cy="-7.5" rx="3.8" ry="6.5" fill="#FACC15"/></g>
+        <g transform="rotate(288)"><ellipse class="petal" style="--i:4" cx="0" cy="-7.5" rx="3.8" ry="6.5" fill="#FDE047"/></g>
+        <circle class="core" r="3.4" fill="#B45309" stroke="none"/>
+      </g>
+    </svg>
+    <div class="loader-name serif">Anastasia Petralai</div>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <div class="loader-count" id="loaderCount">0%</div>
+  </div>
+
+  <!-- ============================================================
+       САЙТ
+       ============================================================ -->
+  <div class="page relative bg-black">
+    <!-- Анимированный фон -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
+
+    <div class="page relative z-10 flex flex-col">
+
+      <!-- Навигация -->
+      <nav class="sticky top-0 z-50 py-1 backdrop-blur-md bg-black/40 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-8">
+            <div class="flex items-center gap-2 text-white font-semibold text-base sm:text-lg whitespace-nowrap">
+              <svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              A.PETRALAI
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+              <a href="#projects" class="nav-link">Проекты</a>
+              <a href="#feedback" class="nav-link">Отзывы</a>
+              <a href="#technologies" class="nav-link">Технологии</a>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="contactBtn" type="button" aria-haspopup="dialog"
+                    class="contact-btn liquid-glass rounded-full px-4 sm:px-6 py-2 text-white text-xs sm:text-sm font-medium">
+              <span class="cb-fill" aria-hidden="true"></span>
+              <span class="cb-content">
+                <span class="cb-dot" aria-hidden="true"></span>
+                <span>Связаться</span>
+                <svg class="icon cb-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              </span>
+            </button>
+            <button id="burger" class="burger" type="button" aria-label="Меню" aria-expanded="false">
+              <span></span><span></span><span></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobileMenu" class="mobile-menu liquid-glass">
+          <a href="#projects">Проекты <span class="mm-arrow">↓</span></a>
+          <a href="#feedback">Отзывы <span class="mm-arrow">↓</span></a>
+          <a href="#technologies">Технологии <span class="mm-arrow">↓</span></a>
+          <button type="button" id="mmContact">Связаться <span class="mm-arrow">✉</span></button>
+        </div>
+      </nav>
+
+      <!-- Hero -->
+      <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-8 text-center">
+        <div class="mb-2 avatar-wrap">
+          <img id="avatar" src="я.jpg" alt="Anastasia Petralai" tabindex="0" role="button"
+               aria-label="Нажми, чтобы посыпались цветочки"
+               class="avatar-soft rounded-full object-cover cursor-pointer" />
+          <span class="avatar-hint" aria-hidden="true"><span class="avatar-hint-icon">✿</span><span id="avatarHintText">Нажми на меня</span></span>
+        </div>
+
+        <p class="text-white/70 text-xs md:text-sm tracking-[0.3em] uppercase mb-4">Front-end Developer</p>
+        <h1 class="hero-title serif text-white mb-5 tracking-tight">Anastasia Petralai</h1>
+
+        <div class="max-w-xl w-full space-y-8">
+          <p class="hero-lead text-white/90 text-base md:text-lg font-medium leading-relaxed px-4">
+            Я создаю быстрые, доступные и красивые интерфейсы. Смотри мои проекты ниже и вместе начнем делать красоту!
+          </p>
+          <div class="flex justify-center">
+            <a href="#projects" class="bg-white rounded-full px-8 py-3 text-black text-sm font-medium hover:bg-white/90 inline-block transition">Мои Проекты</a>
+          </div>
+        </div>
+
+        <!-- Боковые виджеты (видны от 1100px) -->
+        <div class="hero-side hs-left" style="top:9%" aria-hidden="true">
+          <div class="hero-side-in liquid-glass" style="--fd:0s">
+            <div class="hs-dots"><i></i><i></i><i></i></div>
+            <pre class="hs-code" id="heroCode"></pre>
+          </div>
+        </div>
+        <div class="hero-side hs-right" style="top:12%" aria-hidden="true">
+          <div class="hero-side-in liquid-glass" style="--fd:-2s">
+            <div class="hs-status"><span class="hs-pulse"></span>Открыта к проектам</div>
+            <div class="hs-stats">
+              <div><b data-n="3">0</b><span>проекта</span></div>
+              <div><b data-n="6">0</b><span>технологий</span></div>
+              <div><b data-n="100">0</b><span>% адаптив</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-side hs-left" style="top:56%" aria-hidden="true">
+          <div class="hero-side-in hs-chip liquid-glass" style="--fd:-1s"><em>✿</em>HTML · CSS · JS</div>
+        </div>
+        <div class="hero-side hs-right" style="top:60%" aria-hidden="true">
+          <div class="hero-side-in hs-chip liquid-glass" style="--fd:-3s"><em>✿</em>Mobile-first</div>
+        </div>
+      </main>
+
+      <!-- Проекты -->
+      <section id="projects" class="relative z-10 pt-14 md:pt-20 pb-12 md:pb-16 max-w-7xl mx-auto px-4 sm:px-6 w-full">
+        <h2 class="serif text-3xl sm:text-4xl md:text-5xl text-white text-center mb-8 md:mb-12 tracking-tight">Мои Проекты</h2>
+
+        <div class="projects-grid">
+
+          <!-- Карточка 1: кинопроектор -->
+          <article class="project-card liquid-glass rounded-3xl overflow-hidden flex flex-col justify-between" style="--k:0">
+            <span class="card-ring" aria-hidden="true"></span>
+            <span class="card-glare" aria-hidden="true"></span>
+            <span class="card-num" aria-hidden="true">01</span>
+            <div class="card-media h-44 w-full relative overflow-hidden border-b border-white/10">
+              <img loading="lazy" decoding="async" src="Mood-to-Movie Oracle@2x.png" alt="Кино-предсказатель настроения" class="card-img w-full h-full object-cover absolute inset-0" />
+              <span class="fx fx-grain" aria-hidden="true"></span>
+              <span class="fx fx-vignette" aria-hidden="true"></span>
+              <span class="fx fx-sprocket" aria-hidden="true"></span>
+              <span class="fx fx-sprocket r" aria-hidden="true"></span>
+              <span class="fx fx-rec" aria-hidden="true">REC</span>
+            </div>
+            <div class="card-body p-6 sm:p-8 flex flex-col items-center text-center flex-1">
+              <h3 class="text-xl text-white font-semibold mb-3 tracking-wide">Кинопредикт</h3>
+              <p class="text-white text-sm leading-relaxed mb-4">
+                Интерактивное веб-приложение, где пользователь выбирает свой вайб и смайлик, а генератор подбирает атмосферный фильм с цитатой и плейлистом.
+              </p>
+              <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span></div>
+            </div>
+          </article>
+
+          <!-- Карточка 2: неон и глитч -->
+          <article class="project-card liquid-glass rounded-3xl overflow-hidden flex flex-col justify-between" style="--k:1">
+            <span class="card-ring" aria-hidden="true"></span>
+            <span class="card-glare" aria-hidden="true"></span>
+            <span class="card-num" aria-hidden="true">02</span>
+            <div class="card-media h-44 w-full relative overflow-hidden border-b border-white/10" style="--img:url('Retro Poster Creator@2x.png')">
+              <img loading="lazy" decoding="async" src="Retro Poster Creator@2x.png" alt="Генератор ретро-постеров" class="card-img w-full h-full object-cover absolute inset-0" />
+              <span class="fx fx-ch r" aria-hidden="true"></span>
+              <span class="fx fx-ch c" aria-hidden="true"></span>
+              <span class="fx fx-scan" aria-hidden="true"></span>
+              <span class="fx fx-sweep" aria-hidden="true"></span>
+            </div>
+            <div class="card-body p-6 sm:p-8 flex flex-col items-center text-center flex-1">
+              <h3 class="text-xl text-white font-semibold mb-3 tracking-wide">Генератор ретро-постеров</h3>
+              <p class="text-white text-sm leading-relaxed mb-4">
+                Создавай цифровые постеры в стиле 80–90-х: выбирай шрифты, неоновые рамки, накладывай стикеры, добавляй текст с изгибом и качай результат.
+              </p>
+              <div class="chips"><span class="chip">JavaScript</span><span class="chip">Canvas</span><span class="chip">CSS</span></div>
+            </div>
+          </article>
+
+          <!-- Карточка 3: пиксельные сердечки -->
+          <article class="project-card liquid-glass rounded-3xl overflow-hidden flex flex-col justify-between" style="--k:2">
+            <span class="card-ring" aria-hidden="true"></span>
+            <span class="card-glare" aria-hidden="true"></span>
+            <span class="card-num" aria-hidden="true">03</span>
+            <div class="card-media h-44 w-full relative overflow-hidden border-b border-white/10">
+              <img loading="lazy" decoding="async" src="Local Cyber-Cat@2x.png" alt="Веб-игра «Котик-Тамагочи»" class="card-img w-full h-full object-cover absolute inset-0" />
+              <span class="fx fx-heart" style="--x:14%;--d:0s;--s:1;--dx:10px"></span><span class="fx fx-heart" style="--x:30%;--d:.7s;--s:.7;--dx:-12px"></span><span class="fx fx-heart" style="--x:48%;--d:1.3s;--s:1.2;--dx:8px"></span><span class="fx fx-heart" style="--x:64%;--d:.3s;--s:.8;--dx:-8px"></span><span class="fx fx-heart" style="--x:80%;--d:1s;--s:1;--dx:12px"></span><span class="fx fx-heart" style="--x:90%;--d:1.7s;--s:.7;--dx:-10px"></span>
+            </div>
+            <div class="card-body p-6 sm:p-8 flex flex-col items-center text-center flex-1">
+              <h3 class="text-xl text-white font-semibold mb-3 tracking-wide">Веб-игра «Котик-Тамагочи»</h3>
+              <p class="text-white text-sm leading-relaxed mb-4">
+                Современный тамагочи. Корми виртуального питомца, развлекай мини-играми и укладывай спать с сохранением состояния.
+              </p>
+              <div class="chips"><span class="chip">JavaScript</span><span class="chip">localStorage</span><span class="chip">Game</span></div>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Отзывы и обратная связь -->
+      <section id="feedback" class="relative z-10 pt-6 md:pt-10 pb-24 md:pb-32 max-w-7xl mx-auto px-4 sm:px-6 w-full">
+        <div class="text-center mb-8 md:mb-12">
+         
+          <h2 class="serif text-3xl sm:text-4xl md:text-5xl text-white tracking-tight">Оставь отзыв</h2>
+          <p class="text-white/70 text-sm md:text-base mt-3 max-w-lg mx-auto leading-relaxed">
+            Расскажи, что думаешь о моих проектах. Каждый отзыв помогает расти, а на стене рядом распускается ещё один цветочек.
+          </p>
+        </div>
+
+        <div class="fb-layout">
+
+          <!-- Форма -->
+          <div class="fb-form-card liquid-glass rounded-3xl">
+            <span class="card-ring" aria-hidden="true"></span>
+
+            <h3 class="serif mb-1">Напиши пару слов</h3>
+            <p class="text-white/60 text-sm mb-6">Это займёт меньше минуты.</p>
+
+            <form id="fbForm" novalidate>
+              <input type="checkbox" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+
+              <div class="fb-field">
+                <input class="fb-input" type="text" id="fbName" name="name" placeholder=" " maxlength="40" autocomplete="name" required>
+                <label class="fb-label" for="fbName">Твоё имя</label>
+              </div>
+
+              <div class="fb-field">
+                <input class="fb-input" type="email" id="fbEmail" name="email" placeholder=" " autocomplete="email">
+                <label class="fb-label" for="fbEmail">Почта (необязательно)</label>
+              </div>
+
+              <div class="fb-rate-row">
+                <div>
+                  <div class="fb-rate-title" id="fbRateTitle">Оценка</div>
+                  <div class="fb-rate" role="radiogroup" aria-labelledby="fbRateTitle">
+                    <input type="radio" name="rating" id="fbR5" value="5"><label for="fbR5" title="5"></label>
+                    <input type="radio" name="rating" id="fbR4" value="4"><label for="fbR4" title="4"></label>
+                    <input type="radio" name="rating" id="fbR3" value="3"><label for="fbR3" title="3"></label>
+                    <input type="radio" name="rating" id="fbR2" value="2"><label for="fbR2" title="2"></label>
+                    <input type="radio" name="rating" id="fbR1" value="1"><label for="fbR1" title="1"></label>
+                  </div>
+                </div>
+                <span class="fb-rate-hint" id="fbRateHint" aria-live="polite"></span>
+              </div>
+
+              <div class="fb-field">
+                <textarea class="fb-input" id="fbMsg" name="message" placeholder=" " maxlength="500" required></textarea>
+                <label class="fb-label" for="fbMsg">Твой отзыв</label>
+                <span class="fb-count" id="fbCount">0 / 500</span>
+              </div>
+
+              <p class="fb-status" id="fbStatus" role="alert" aria-live="assertive"></p>
+
+              <button id="fbSubmit" type="submit" class="contact-btn fb-submit liquid-glass rounded-full">
+                <span class="cb-fill" aria-hidden="true"></span>
+                <span class="cb-content">
+                  <svg class="icon cb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg>
+                  <span id="fbSubmitText">Отправить отзыв</span>
+                </span>
+              </button>
+            </form>
+
+            <!-- Экран успешной отправки -->
+            <div class="fb-done" id="fbDone" aria-hidden="true">
+              <div class="fb-done-flower" id="fbDoneFlower"></div>
+              <h3 class="serif text-3xl text-white">Спасибо!</h3>
+              <p class="text-white/70 text-sm max-w-xs">Отзыв отправлен. Ты уже видишь его на стене рядом.</p>
+              <button type="button" class="fb-again" id="fbAgain">Написать ещё</button>
+            </div>
+          </div>
+
+          <!-- Стена отзывов -->
+          <div>
+            <div class="fb-wall-head">
+              <h3 class="serif">Стена отзывов</h3>
+              <div class="fb-score liquid-glass" id="fbScore" aria-live="polite"></div>
+            </div>
+
+            <div class="fb-goal liquid-glass">
+              <div class="fb-goal-top"><span>Цель: 10+ отзывов</span><b id="fbGoalCount">0 / 10</b></div>
+              <div class="fb-buds" id="fbBuds" aria-hidden="true"></div>
+            </div>
+
+            <div class="fb-grid" id="fbGrid"></div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Технологии -->
+      <section id="technologies" class="tech-section">
+        <div class="wave-divider" aria-hidden="true">
+          <div class="wave wave-1"></div>
+          <div class="wave wave-2"></div>
+          <div class="wave wave-3"></div>
+        </div>
+        <div class="tech-bg" aria-hidden="true">
+          <div class="tech-glow" style="width:380px;height:380px;top:-120px;right:-100px;"></div>
+          <div class="tech-glow" style="width:320px;height:320px;bottom:-120px;left:-100px;"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-10 w-full">
+          <div class="text-center mb-8 reveal-up">
+            <h2 class="serif text-3xl md:text-4xl tracking-tight text-[#111]">Технологии, которыми я владею</h2>
+          </div>
+
+          <div class="tech-grid">
+
+            <div class="tech-card" style="--i:0">
+              <div class="tech-icon"><svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+              <div>
+                <h3 class="mb-2">HTML5</h3>
+                <p>Семантическая и доступная вёрстка: правильная структура страниц, формы, мультимедиа и аккуратная работа с атрибутами</p>
+              </div>
+              <span class="tech-line"></span>
+            </div>
+
+            <div class="tech-card" style="--i:1">
+              <div class="tech-icon"><svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+              <div>
+                <h3 class="mb-2">CSS3</h3>
+                <p>Flexbox, Grid, переменные, трансформации и плавные анимации. Создаю стильные интерфейсы в едином визуальном стиле</p>
+              </div>
+              <span class="tech-line"></span>
+            </div>
+
+            <div class="tech-card" style="--i:2">
+              <div class="tech-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5a2 2 0 0 0 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg></div>
+              <div>
+                <h3 class="mb-2">JavaScript</h3>
+                <p>Работа с DOM, событиями и localStorage, асинхронный код. На нём построены мои интерактивные проекты и игры</p>
+              </div>
+              <span class="tech-line"></span>
+            </div>
+
+            <div class="tech-card" style="--i:3">
+              <div class="tech-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></div>
+              <div>
+                <h3 class="mb-2">Tailwind CSS</h3>
+                <p>Быстро собираю современные адаптивные макеты на утилитарных классах и добавляю собственные стили для деталей</p>
+              </div>
+              <span class="tech-line"></span>
+            </div>
+
+            <div class="tech-card" style="--i:4">
+              <div class="tech-icon"><svg class="icon" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></div>
+              <div>
+                <h3 class="mb-2">Git и GitHub</h3>
+                <p>Веду историю изменений, работаю с ветками и репозиториями, публикую сайты на GitHub Pages</p>
+              </div>
+              <span class="tech-line"></span>
+            </div>
+
+            <div class="tech-card" style="--i:5">
+              <div class="tech-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg></div>
+              <div>
+                <h3 class="mb-2">Адаптивная вёрстка</h3>
+                <p>Mobile-first подход и медиазапросы: сайт одинаково удобен на телефоне, планшете и большом мониторе</p>
+              </div>
+              <span class="tech-line"></span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Окно контактов -->
+  <div id="contactModal" class="contact-modal" role="dialog" aria-modal="true" aria-labelledby="contactTitle" aria-hidden="true">
+    <div class="contact-panel liquid-glass">
+      <button type="button" id="contactClose" class="contact-close" aria-label="Закрыть">
+        <svg class="icon" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+
+      <p class="text-white/60 text-xs tracking-[0.3em] uppercase mb-3">Контакты</p>
+      <h3 id="contactTitle" class="serif text-3xl text-white mb-2 tracking-tight">Давай сделаем что-нибудь красивое</h3>
+      <p class="text-white/70 text-sm mb-6">Выбирай удобный способ связи. Можно перейти по ссылке или скопировать контакт.</p>
+
+      <div class="flex flex-col gap-3">
+        <div class="contact-row">
+          <a class="contact-main" href="mailto:anastasiapetrolay@gmail.com">
+            <span class="contact-ico"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+            <span class="contact-text"><span class="contact-label">Почта</span><span class="contact-value">anastasiapetrolay@gmail.com</span></span>
+          </a>
+          <button type="button" class="copy-btn" data-copy="anastasiapetrolay@gmail.com">Копировать</button>
+        </div>
+
+        <div class="contact-row">
+          <a class="contact-main" href="https://t.me/just_nastya03" target="_blank" rel="noopener noreferrer">
+            <span class="contact-ico"><svg class="icon" viewBox="0 0 24 24"><path d="m22 2-11 11"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></span>
+            <span class="contact-text"><span class="contact-label">Telegram</span><span class="contact-value">@just_nastya03</span></span>
+          </a>
+          <button type="button" class="copy-btn" data-copy="@just_nastya03">Копировать</button>
+        </div>
+
+        <div class="contact-row">
+          <a class="contact-main" href="https://github.com/justnastya" target="_blank" rel="noopener noreferrer">
+            <span class="contact-ico"><svg class="icon" viewBox="0 0 24 24"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
+            <span class="contact-text"><span class="contact-label">GitHub</span><span class="contact-value">github.com/justnastya</span></span>
+          </a>
+          <button type="button" class="copy-btn" data-copy="https://github.com/justnastya">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Растущий цветок при прокрутке -->
+  <div id="stem" aria-hidden="true">
+    <div class="stem-line"></div>
+    <div class="stem-head"></div>
+  </div>
+
+
+  <script>
+    /* ============================================================
+       1. ОБЩИЕ ХЕЛПЕРЫ
+       ============================================================ */
+    const COLORS = ['#FDE047', '#FACC15', '#FEF08A', '#EAB308'];
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Единый SVG-цветочек (используется везде)
+    function flowerSVG(color) {
+      const petal = (deg) => `<ellipse cx="0" cy="-7.5" rx="3.8" ry="6.5" fill="${color}" transform="rotate(${deg})"/>`;
+      return `<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" style="display:block">
+        <g transform="translate(16,16)" stroke="#B45309" stroke-width="1.1" stroke-linejoin="round">
+          ${[0, 72, 144, 216, 288].map(petal).join('')}
+          <circle r="3.4" fill="#B45309" stroke="none"/>
+          <circle cx="-.8" cy="-.8" r="1.2" fill="#F59E0B" stroke="none"/>
+        </g></svg>`;
+    }
+
+    // Цветок, всплывающий в точке (след курсора или «взрыв» по клику)
+    function createFlower(x, y, isClick = false) {
+      const el = document.createElement('div');
+      el.className = 'flower-particle';
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      el.style.width = el.style.height = (isClick ? rand(34, 48) : rand(14, 22)) + 'px';
+      el.innerHTML = flowerSVG(pick(COLORS));
+
+      if (isClick) {
+        el.style.animation = 'flowerBloom 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+      } else {
+        el.style.setProperty('--dx', rand(-13, 13) + 'px');
+        el.style.setProperty('--dy', rand(-13, 13) + 'px');
+        el.style.animation = 'flowerTrail 0.85s ease-out forwards';
+      }
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+
+
+    /* ============================================================
+       2. ЭКРАН ЗАГРУЗКИ
+       ============================================================ */
+    const siteReady = (function () {
+      const loader = document.getElementById('loader');
+      const fill = document.getElementById('loaderFill');
+      const count = document.getElementById('loaderCount');
+      const MIN_TIME = reduceMotion ? 300 : 2000;       // минимум, чтобы цветок успел распуститься
+      const callbacks = [];
+      let pageLoaded = document.readyState === 'complete';
+      let progress = 0;
+      const start = performance.now();
+
+      window.addEventListener('load', () => { pageLoaded = true; });
+
+      function finish() {
+        loader.classList.add('is-done');
+        document.documentElement.classList.remove('is-loading');
+        callbacks.forEach((fn) => fn());
+        setTimeout(() => loader.remove(), 900);
+      }
+
+      (function tick(now) {
+        const elapsed = now - start;
+        // Пока страница грузится, держим 90%; после загрузки — доезжаем до 100%
+        const target = pageLoaded ? 100 : 90;
+        const timeCap = Math.min(100, (elapsed / MIN_TIME) * 100);   // не быстрее минимального времени
+        progress += (Math.min(target, timeCap) - progress) * 0.12;
+        const shown = progress > 99.5 ? 100 : Math.floor(progress);
+
+        fill.style.transform = 'scaleX(' + (progress / 100).toFixed(3) + ')';
+        count.textContent = shown + '%';
+
+        if (shown >= 100 && pageLoaded && elapsed >= MIN_TIME) {
+          setTimeout(finish, 250);
+        } else {
+          requestAnimationFrame(tick);
+        }
+      })(start);
+
+      return (fn) => callbacks.push(fn);                // подписка на «сайт готов»
+    })();
+
+
+    /* ============================================================
+       3. АНИМИРОВАННЫЙ ФОН (canvas)
+       ============================================================ */
+    (function () {
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // Спрайты цветочков рисуем один раз — анимация получается лёгкой
+      const sprites = COLORS.map((c) => {
+        const s = 64, cv = document.createElement('canvas');
+        cv.width = cv.height = s;
+        const g = cv.getContext('2d');
+        g.translate(s / 2, s / 2);
+        g.scale(s / 32, s / 32);
+        g.fillStyle = c;
+        g.strokeStyle = 'rgba(180, 83, 9, 0.6)';
+        g.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          g.save();
+          g.rotate((i * 72 * Math.PI) / 180);
+          g.beginPath();
+          g.ellipse(0, -7.5, 3.8, 6.5, 0, 0, Math.PI * 2);
+          g.fill();
+          g.stroke();
+          g.restore();
+        }
+        g.fillStyle = '#B45309'; g.beginPath(); g.arc(0, 0, 3.4, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#F59E0B'; g.beginPath(); g.arc(-0.8, -0.8, 1.2, 0, Math.PI * 2); g.fill();
+        return cv;
+      });
+
+      // Большие мягкие свечения
+      const glows = Array.from({ length: 4 }, (_, i) => ({
+        fx: rand(0.04, 0.09), fy: rand(0.04, 0.09),
+        px: rand(0, 6.28), py: rand(0, 6.28),
+        r: rand(0.35, 0.55), a: rand(0.10, 0.18),
+        cx: [0.2, 0.8, 0.5, 0.15][i], cy: [0.25, 0.35, 0.8, 0.9][i]
+      }));
+
+      let W = 0, H = 0, flowers = [], dust = [], last = 0, t = 0;
+
+      function makeFlower(initial) {
+        const size = rand(14, 46);
+        const depth = size / 46;                         // крупные = «ближе»: ярче и быстрее
+        return {
+          x: rand(0, W), y: initial ? rand(0, H) : H + size, size,
+          vy: rand(8, 22) * (0.5 + depth),
+          amp: rand(10, 40), freq: rand(0.3, 0.9), phase: rand(0, 6.28),
+          rot: rand(0, 6.28), vr: rand(-0.4, 0.4),
+          alpha: rand(0.25, 0.6) * (0.5 + depth * 0.5),
+          sprite: pick(sprites)
+        };
+      }
+      function makeDust(initial) {
+        return { x: rand(0, W), y: initial ? rand(0, H) : H + 4, r: rand(0.6, 2), vy: rand(4, 12), phase: rand(0, 6.28), sp: rand(0.8, 2) };
+      }
+
+      function resize() {
+        const nw = innerWidth, nh = innerHeight;
+        const widthChanged = Math.abs(nw - W) > 50;
+        W = nw; H = nh;
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Частицы пересоздаём только при смене ширины (на телефонах высота «прыгает» от панелей браузера)
+        if (widthChanged || !flowers.length) {
+          const fc = Math.max(14, Math.min(W < 768 ? 18 : 34, Math.round((W * H) / 45000)));
+          flowers = Array.from({ length: fc }, () => makeFlower(true));
+          dust = Array.from({ length: W < 768 ? 30 : 60 }, () => makeDust(true));
+        }
+        if (reduceMotion) draw(0);
+      }
+
+      const edgeFade = (y, m) => Math.max(0, Math.min(1, y / m, (H - y) / m));
+
+      function draw(dt) {
+        t += dt;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
+
+        const base = Math.max(W, H);
+        for (const g of glows) {
+          const x = W * (g.cx + 0.25 * Math.sin(t * g.fx * 6.28 + g.px));
+          const y = H * (g.cy + 0.2 * Math.sin(t * g.fy * 6.28 + g.py));
+          const r = base * g.r;
+          const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+          grad.addColorStop(0, `rgba(253, 224, 71, ${g.a})`);
+          grad.addColorStop(0.5, `rgba(234, 179, 8, ${g.a * 0.35})`);
+          grad.addColorStop(1, 'rgba(234, 179, 8, 0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+
+        ctx.fillStyle = '#FDE047';
+        for (const d of dust) {
+          d.y -= d.vy * dt;
+          if (d.y < -4) Object.assign(d, makeDust(false));
+          ctx.globalAlpha = (0.15 + 0.45 * (0.5 + 0.5 * Math.sin(t * d.sp + d.phase))) * edgeFade(d.y, 80);
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const f of flowers) {
+          f.y -= f.vy * dt;
+          f.rot += f.vr * dt;
+          if (f.y < -f.size) Object.assign(f, makeFlower(false));
+          ctx.globalAlpha = f.alpha * edgeFade(f.y, 120);
+          ctx.save();
+          ctx.translate(f.x + Math.sin(t * f.freq + f.phase) * f.amp, f.y);
+          ctx.rotate(f.rot);
+          ctx.drawImage(f.sprite, -f.size / 2, -f.size / 2, f.size, f.size);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function loop(now) {
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        draw(dt);
+        requestAnimationFrame(loop);
+      }
+
+      let rt;
+      addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+      resize();
+      if (!reduceMotion) requestAnimationFrame((n) => { last = n; loop(n); });
+    })();
+
+
+    /* ============================================================
+       4. НАВИГАЦИЯ: мобильное меню
+       ============================================================ */
+    (function () {
+      const nav = document.querySelector('nav');
+      const burger = document.getElementById('burger');
+      const menu = document.getElementById('mobileMenu');
+
+      const setOpen = (open) => {
+        menu.classList.toggle('is-open', open);
+        burger.classList.toggle('is-open', open);
+        burger.setAttribute('aria-expanded', open);
+      };
+
+      burger.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!menu.classList.contains('is-open')); });
+      menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+      document.getElementById('mmContact').addEventListener('click', () => {
+        setOpen(false);
+        document.getElementById('contactBtn').click();
+      });
+      document.addEventListener('click', (e) => { if (!nav.contains(e.target)) setOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+      addEventListener('resize', () => { if (innerWidth >= 768) setOpen(false); });
+    })();
+
+
+    /* ============================================================
+       5. HERO: цветочный дождь по клику на фото
+       ============================================================ */
+    (function () {
+      const avatar = document.getElementById('avatar');
+      const hintText = document.getElementById('avatarHintText');
+      let cooling = false;
+
+      function spawnRain() {
+        const count = Math.min(60, Math.max(24, Math.round((innerWidth * innerHeight) / 22000)));
+        for (let i = 0; i < count; i++) {
+          const f = document.createElement('div');
+          f.className = 'rain-flower';
+          f.style.width = f.style.height = rand(18, 46) + 'px';
+          f.style.left = rand(0, innerWidth) + 'px';
+          f.style.top = rand(0, innerHeight) + 'px';
+          f.style.setProperty('--d', rand(0, 1.2).toFixed(2) + 's');
+          f.style.setProperty('--dur', rand(4, 6.5).toFixed(2) + 's');
+          f.style.setProperty('--sx', rand(-40, 40).toFixed(0) + 'px');
+          f.style.setProperty('--sy', rand(30, 100).toFixed(0) + 'px');
+          f.style.setProperty('--rot', rand(90, 240).toFixed(0) + 'deg');
+          f.innerHTML = flowerSVG(pick(COLORS));
+          document.body.appendChild(f);
+          f.addEventListener('animationend', () => f.remove());
+        }
+      }
+
+      function trigger() {
+        if (cooling || reduceMotion) return;
+        cooling = true;
+        spawnRain();
+        hintText.textContent = 'Цветочки для тебя!';
+        setTimeout(() => { cooling = false; hintText.textContent = 'Нажми на меня'; }, 2500);
+      }
+
+      avatar.addEventListener('click', trigger);
+      avatar.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
+      });
+    })();
+
+
+    /* ============================================================
+       6. HERO: боковые виджеты (печатающийся код, счётчики, параллакс)
+       ============================================================ */
+    (function () {
+      const pre = document.getElementById('heroCode');
+      const widgets = [...document.querySelectorAll('.hero-side')];
+      const src = 'const я = {\n  роль: "Front-end",\n  вайб: "🌼",\n  идей: Infinity\n};';
+
+      function typeCode() {
+        let k = 0;
+        (function step() {
+          pre.innerHTML = src.slice(0, k).replace(/</g, '&lt;') + '<span class="hs-caret"></span>';
+          if (k++ < src.length) setTimeout(step, 55 + Math.random() * 60);
+        })();
+      }
+
+      function countUp() {
+        document.querySelectorAll('.hs-stats [data-n]').forEach((el) => {
+          const to = +el.dataset.n, t0 = performance.now(), D = 1400;
+          (function step(now) {
+            const p = Math.min(1, (now - t0) / D);
+            el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+            if (p < 1) requestAnimationFrame(step);
+          })(t0);
+        });
+      }
+
+      // Запускаем после того, как исчезнет экран загрузки
+      siteReady(() => { typeCode(); countUp(); });
+
+      // Лёгкий параллакс от мыши
+      const depth = [14, -14, 22, -22];
+      addEventListener('pointermove', (e) => {
+        const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+        widgets.forEach((el, i) => {
+          el.style.transform = `translate(${(nx * depth[i]).toFixed(1)}px, ${(ny * depth[i]).toFixed(1)}px)`;
+        });
+      });
+    })();
+
+
+    /* ============================================================
+       7. ПРОЕКТЫ: 3D-наклон и блик за курсором
+       ============================================================ */
+    document.querySelectorAll('.project-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        card.classList.remove('is-leaving');
+        card.style.transform = `perspective(900px) rotateX(${((0.5 - py) * 9).toFixed(2)}deg) rotateY(${((px - 0.5) * 11).toFixed(2)}deg) scale(1.02)`;
+        card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+      });
+      card.addEventListener('pointerleave', () => {
+        card.classList.add('is-leaving');
+        card.style.transform = '';
+      });
+    });
+
+
+    // Появление карточек при прокрутке (шторка у превью + всплывающий текст)
+    (function () {
+      if (!('IntersectionObserver' in window) || reduceMotion) return;
+      const cards = document.querySelectorAll('.project-card');
+      cards.forEach((c) => c.classList.add('pc-pending'));
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.remove('pc-pending');
+          e.target.classList.add('pc-in');
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.2 });
+      cards.forEach((c) => io.observe(c));
+    })();
+
+
+    /* ============================================================
+       8. ТЕХНОЛОГИИ: появление карточек и рамка из цветочков
+       ============================================================ */
+    (function () {
+      // Появление при прокрутке
+      const items = document.querySelectorAll('.tech-card, .reveal-up');
+      if (!('IntersectionObserver' in window)) {
+        items.forEach((el) => el.classList.add('is-visible'));
+      } else {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+          });
+        }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+        items.forEach((el) => io.observe(el));
+      }
+
+      // Рамка из цветочков
+      const INSET = 11, STEP = 26;
+
+      // Точки по периметру скруглённого прямоугольника
+      function perimeterPoints(w, h, r, step) {
+        const top = Math.max(w - 2 * r, 0), side = Math.max(h - 2 * r, 0), arc = Math.PI * r / 2;
+        const total = 2 * top + 2 * side + 4 * arc;
+        const n = Math.max(Math.round(total / step), 8);
+        const pts = [];
+        for (let i = 0; i < n; i++) {
+          let d = (i * total) / n, x, y, a;
+          if (d < top)                { x = r + d; y = 0; }
+          else if ((d -= top) < arc)  { a = d / r; x = w - r + Math.sin(a) * r; y = r - Math.cos(a) * r; }
+          else if ((d -= arc) < side) { x = w; y = r + d; }
+          else if ((d -= side) < arc) { a = d / r; x = w - r + Math.cos(a) * r; y = h - r + Math.sin(a) * r; }
+          else if ((d -= arc) < top)  { x = w - r - d; y = h; }
+          else if ((d -= top) < arc)  { a = d / r; x = r - Math.sin(a) * r; y = h - r + Math.cos(a) * r; }
+          else if ((d -= arc) < side) { x = 0; y = h - r - d; }
+          else                        { d -= side; a = d / r; x = r - Math.cos(a) * r; y = r - Math.sin(a) * r; }
+          pts.push([x, y]);
+        }
+        return pts;
+      }
+
+      function buildFrame(card) {
+        card.querySelector('.flower-frame')?.remove();
+        const frame = document.createElement('div');
+        frame.className = 'flower-frame';
+        frame.setAttribute('aria-hidden', 'true');
+
+        const pts = perimeterPoints(card.clientWidth - INSET * 2, card.clientHeight - INSET * 2, Math.max(24 - INSET, 8), STEP);
+        pts.forEach(([x, y], i) => {
+          const f = document.createElement('span');
+          f.className = 'frame-flower';
+          f.style.width = f.style.height = (i % 2 === 0 ? 20 : 15) + 'px';
+          f.style.left = (x + INSET) + 'px';
+          f.style.top = (y + INSET) + 'px';
+          f.style.setProperty('--r', ((i * 47) % 90) + 'deg');
+          f.style.setProperty('--d', (i * 18) + 'ms');
+          f.innerHTML = flowerSVG(COLORS[i % COLORS.length]);
+          frame.appendChild(f);
+        });
+        card.appendChild(frame);
+      }
+
+      function showFrame(card) { card.classList.add('is-framed'); buildFrame(card); }
+      function hideFrame(card) {
+        card.classList.remove('is-framed');
+        const frame = card.querySelector('.flower-frame');
+        if (!frame) return;
+        frame.classList.add('is-leaving');
+        setTimeout(() => frame.remove(), 380);
+      }
+
+      document.querySelectorAll('.tech-card').forEach((card) => {
+        card.setAttribute('tabindex', '0');              // рамка появляется и при навигации с клавиатуры
+        card.addEventListener('mouseenter', () => showFrame(card));
+        card.addEventListener('mouseleave', () => hideFrame(card));
+        card.addEventListener('focus', () => { if (card.matches(':focus-visible')) showFrame(card); });
+        card.addEventListener('blur', () => hideFrame(card));
+      });
+
+      let rt;
+      addEventListener('resize', () => {
+        clearTimeout(rt);
+        rt = setTimeout(() => document.querySelectorAll('.tech-card.is-framed').forEach(buildFrame), 150);
+      });
+    })();
+
+
+    /* ============================================================
+       9. КОНТАКТЫ: кнопка, окно, копирование
+       ============================================================ */
+    (function () {
+      const btn = document.getElementById('contactBtn');
+      const modal = document.getElementById('contactModal');
+      const closeBtn = document.getElementById('contactClose');
+      let lastFocus = null;
+
+      // Заливка растёт из точки входа курсора
+      function setOrigin(e) {
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        btn.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      }
+      btn.addEventListener('mouseenter', setOrigin);
+      btn.addEventListener('mouseleave', (e) => { setOrigin(e); btn.style.transform = ''; });
+      // «Магнитное» притяжение к курсору
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.3;
+        btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+      });
+
+      function burstFrom(x, y) {
+        for (let i = 0; i < 7; i++) {
+          setTimeout(() => createFlower(x + rand(-70, 70), y + rand(-25, 25), true), i * 70);
+        }
+      }
+
+      function openModal() {
+        lastFocus = document.activeElement;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        const r = btn.getBoundingClientRect();
+        burstFrom(r.left + r.width / 2, r.top + r.height + 20);
+        setTimeout(() => closeBtn.focus(), 50);
+      }
+
+      function closeModal() {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        lastFocus?.focus?.();
+      }
+
+      btn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal(); });
+
+      // Копирование контактов
+      modal.querySelectorAll('.copy-btn').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const text = b.dataset.copy;
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.cssText = 'position:fixed;opacity:0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (__) {}
+            ta.remove();
+          }
+          b.textContent = 'Скопировано ✓';
+          b.classList.add('is-done');
+          const r = b.getBoundingClientRect();
+          burstFrom(r.left + r.width / 2, r.top);
+          setTimeout(() => { b.textContent = 'Копировать'; b.classList.remove('is-done'); }, 1600);
+        });
+      });
+    })();
+
+
+    /* ============================================================
+       10. ЦВЕТОК-ПРОГРЕСС ПРОКРУТКИ
+       ============================================================ */
+    (function () {
+      const stem = document.getElementById('stem');
+      const line = stem.querySelector('.stem-line');
+      const head = stem.querySelector('.stem-head');
+      const LEAVES = 7, PAD = 30;
+      head.innerHTML = flowerSVG('#FDE047');
+
+      const leaves = Array.from({ length: LEAVES }, (_, i) => {
+        const el = document.createElement('span');
+        el.className = 'leaf ' + (i % 2 ? 'left' : 'right');
+        stem.appendChild(el);
+        return { el, at: (i + 1) / (LEAVES + 1) };
+      });
+
+      let ticking = false;
+      function update() {
+        ticking = false;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+        const span = innerHeight - PAD * 2;
+        const h = PAD + p * span;
+        line.style.height = h + 'px';
+        head.style.bottom = h + 'px';
+        head.style.transform = `translate(-50%, 50%) rotate(${(p * 540).toFixed(1)}deg)`;
+        head.classList.toggle('is-bloom', p > 0.97);
+        leaves.forEach(({ el, at }) => {
+          el.style.bottom = (PAD + at * span - 6) + 'px';
+          el.classList.toggle('on', p >= at - 0.02);
+        });
+      }
+      const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+      addEventListener('scroll', req, { passive: true });
+      addEventListener('resize', req);
+      update();
+    })();
+
+
+    /* ============================================================
+       11. КУРСОР: след из цветочков и цветок по клику
+       ============================================================ */
+    (function () {
+      let lastTime = 0, lastX = 0, lastY = 0;
+
+      document.addEventListener('mousemove', (e) => {
+        const now = performance.now();
+        const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
+        if (now - lastTime > 38 && dist > 8) {           // ограничиваем частоту, чтобы не перегружать DOM
+          lastTime = now;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          createFlower(e.clientX, e.clientY, false);
+        }
+      });
+      document.addEventListener('click', (e) => createFlower(e.clientX, e.clientY, true));
+    })();
+
+
+    /* ============================================================
+       12. ОТЗЫВЫ: форма (getform.io) и стена отзывов
+       ============================================================ */
+    (function () {
+      
+      const GETFORM_URL = 'https://getform.io/f/igtn59gic0b';
+
+      // Отзывы, которые показываются на стене всем посетителям.
+      // Собранные в кабинете getform.io отзывы копируй сюда (по одному объекту на отзыв).
+      const REVIEWS = [
+        // { name: 'Имя', rating: 5, text: 'Текст отзыва', date: '20.12.2026' },
+      ];
+
+      const GOAL = 10;
+      const LS_KEY = 'petralai_my_reviews';              // отзыв, отправленный в этом браузере, виден сразу
+      const HINTS = ['', 'Плохо', 'Так себе', 'Нормально', 'Хорошо', 'Отлично!'];
+
+      /* ---------- ЭЛЕМЕНТЫ ---------- */
+      const $ = (id) => document.getElementById(id);
+      const form = $('fbForm'), grid = $('fbGrid'), buds = $('fbBuds');
+      const status = $('fbStatus'), submit = $('fbSubmit'), submitText = $('fbSubmitText');
+      const msg = $('fbMsg'), count = $('fbCount'), hint = $('fbRateHint');
+      const done = $('fbDone'), nameEl = $('fbName');
+      if (!form) return;
+
+      /* ---------- ХЕЛПЕРЫ ---------- */
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const loadMine = () => { try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch (_) { return []; } };
+      const saveMine = (list) => { try { localStorage.setItem(LS_KEY, JSON.stringify(list.slice(-5))); } catch (_) {} };
+      let mine = loadMine();
+      let sending = false;
+
+      // Цветочки в форме: рейтинг и экран «Спасибо»
+      form.querySelectorAll('.fb-rate label').forEach((l, i) => { l.innerHTML = flowerSVG(COLORS[i % COLORS.length]); });
+      $('fbDoneFlower').innerHTML = flowerSVG('#FDE047');
+
+      // Бутоны-цель
+      buds.innerHTML = Array.from({ length: GOAL }, (_, i) => `<span class="fb-bud" style="--i:${i}">${flowerSVG(COLORS[i % COLORS.length])}</span>`).join('');
+
+      /* ---------- СТЕНА ОТЗЫВОВ ---------- */
+      const starsHTML = (n) => Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}">✿</i>`).join('');
+
+      function cardHTML(r, isMine, i) {
+        const letter = esc((r.name || '?').trim().charAt(0).toUpperCase());
+        return `<article class="fb-card liquid-glass" style="--i:${i}">
+          <span class="fb-quote" aria-hidden="true">“</span>
+          <div class="fb-card-top">
+            <div class="fb-avatar" aria-hidden="true">${letter}</div>
+            <div>
+              <div class="fb-name">${esc(r.name)}${isMine ? '<span class="fb-mine">ВАШ ОТЗЫВ</span>' : ''}</div>
+              <div class="fb-date">${esc(r.date || '')}</div>
+            </div>
+          </div>
+          <div class="fb-stars" aria-label="Оценка: ${+r.rating} из 5">${starsHTML(+r.rating)}</div>
+          <p class="fb-text">${esc(r.text)}</p>
+        </article>`;
+      }
+
+      const io = 'IntersectionObserver' in window
+        ? new IntersectionObserver((entries) => {
+            entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+          }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
+        : null;
+
+      function render() {
+        const items = [...mine.map((r) => ({ r, own: true })), ...REVIEWS.slice().reverse().map((r) => ({ r, own: false }))];
+
+        if (!items.length) {
+          grid.innerHTML = `<div class="fb-empty">
+            <div class="fb-empty-flower">${flowerSVG('#FDE047')}</div>
+            <b class="serif text-2xl text-white">Здесь пока тихо</b>
+            <span class="text-sm">Стань первым, кто оставит отзыв, и стена зацветёт.</span>
+          </div>`;
+        } else {
+          grid.innerHTML = items.map((it, i) => cardHTML(it.r, it.own, i % 6)).join('');
+          grid.querySelectorAll('.fb-card').forEach((c) => (io ? io.observe(c) : c.classList.add('is-visible')));
+        }
+
+        // Статистика считается только по публичным отзывам из REVIEWS
+        const n = REVIEWS.length;
+        const avg = n ? (REVIEWS.reduce((s, r) => s + (+r.rating || 0), 0) / n).toFixed(1) : '—';
+        $('fbScore').innerHTML = `<b>${avg}</b><span>средняя оценка · ${n} отз.</span>`;
+        $('fbGoalCount').textContent = Math.min(n, GOAL) + ' / ' + GOAL + (n >= GOAL ? ' ✿' : '');
+        buds.querySelectorAll('.fb-bud').forEach((b, i) => b.classList.toggle('on', i < n));
+      }
+      render();
+
+      /* ---------- ПОЛЯ ФОРМЫ ---------- */
+      msg.addEventListener('input', () => { count.textContent = msg.value.length + ' / 500'; });
+      form.querySelectorAll('.fb-input').forEach((el) => el.addEventListener('input', () => el.classList.remove('is-invalid')));
+      form.querySelectorAll('input[name="rating"]').forEach((r) => r.addEventListener('change', () => {
+        hint.textContent = HINTS[+r.value];
+        status.textContent = '';
+      }));
+
+      // Заливка кнопки растёт из точки входа курсора
+      submit.addEventListener('pointerenter', (e) => {
+        const r = submit.getBoundingClientRect();
+        submit.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        submit.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+
+      function setStatus(text, ok) { status.textContent = text; status.classList.toggle('ok', !!ok); }
+
+      function burst() {
+        const r = form.getBoundingClientRect();
+        for (let i = 0; i < 12; i++) {
+          setTimeout(() => createFlower(r.left + rand(20, r.width - 20), r.top + rand(40, r.height - 40), true), i * 60);
+        }
+      }
+
+      /* ---------- ОТПРАВКА В GETFORM ---------- */
+            /* ---------- ОТПРАВКА В GETFORM ---------- */
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (sending) return;
+        if (form.elements._gotcha && form.elements._gotcha.checked) return;   // ловушка для ботов
+
+        const name = nameEl.value.trim();
+        const text = msg.value.trim();
+        const rating = +(form.querySelector('input[name="rating"]:checked') || {}).value || 0;
+        const email = form.elements.email.value.trim();
+
+        form.querySelectorAll('.fb-input').forEach((el) => el.classList.remove('is-invalid'));
+        if (name.length < 2) { nameEl.classList.add('is-invalid'); nameEl.focus(); return setStatus('Напиши, как тебя зовут (минимум 2 буквы)'); }
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { form.elements.email.classList.add('is-invalid'); form.elements.email.focus(); return setStatus('Проверь адрес почты'); }
+        if (!rating) return setStatus('Поставь оценку цветочками');
+        if (text.length < 10) { msg.classList.add('is-invalid'); msg.focus(); return setStatus('Отзыв слишком короткий (минимум 10 символов)'); }
+        if (GETFORM_URL.includes('ВАШ_ID')) return setStatus('Вставь Endpoint из getform.io в константу GETFORM_URL');
+
+        sending = true;
+        submit.disabled = true;
+        submit.classList.add('is-loading');
+        submitText.textContent = 'Отправляю…';
+        setStatus('');
+
+        try {
+                    const blocks = [
+            { type: 'sender', properties: email ? { fullName: name, email: email } : { fullName: name } },
+            { type: 'text', name: 'message', value: text },
+            { type: 'rating', name: 'rating', value: rating }
+          ];
+
+          const res = await fetch(GETFORM_URL, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ blocks: blocks })
+          });
+
+          if (!res.ok) {
+            const body = await res.text().catch(() => '');
+            throw new Error('HTTP ' + res.status + ' ' + body.slice(0, 150));
+          }
+
+          mine.push({ name, rating, text, date: new Date().toLocaleDateString('ru-RU') });
+          mine = mine.slice(-5);
+          saveMine(mine);
+          render();
+          form.reset();
+          count.textContent = '0 / 500';
+          hint.textContent = '';
+          done.classList.add('is-open');
+          done.setAttribute('aria-hidden', 'false');
+          if (!reduceMotion) burst();
+        } catch (err) {
+          console.error('Ошибка отправки отзыва:', err);
+          setStatus('Не получилось отправить: ' + (err.message || 'нет связи с getform.io'));
+        } finally {
+          sending = false;
+          submit.disabled = false;
+          submit.classList.remove('is-loading');
+          submitText.textContent = 'Отправить отзыв';
+        }
+      });
+
+      $('fbAgain').addEventListener('click', () => {
+        done.classList.remove('is-open');
+        done.setAttribute('aria-hidden', 'true');
+        nameEl.focus({ preventScroll: true });
+      });
+    })();
+  </script>
+</body>
+</html>
